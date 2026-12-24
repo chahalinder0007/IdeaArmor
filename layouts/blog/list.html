@@ -1,0 +1,4 @@
+{{ define "main" }}<div class="wrap band"><h1>{{ .Title }}</h1><p class="lead">{{ .Params.summary }}</p>
+{{ $pages := .Paginate .RegularPages.ByDate.Reverse }}{{ partial "posts.html" $pages.Pages }}
+{{ if gt $pages.TotalPages 1 }}<nav class="pages" aria-label="Blog pages">{{ if $pages.HasPrev }}<a href="{{ $pages.Prev.URL }}">Newer posts</a>{{ end }}<span>Page {{ $pages.PageNumber }} of {{ $pages.TotalPages }}</span>{{ if $pages.HasNext }}<a href="{{ $pages.Next.URL }}">Older posts</a>{{ end }}</nav>{{ end }}</div>
+{{ partial "cta.html" (dict "h" "Have a question about your own patents?" "p" "Leave your details and we will contact you." "b" "Contact us") }}{{ end }}

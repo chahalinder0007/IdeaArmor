@@ -1,0 +1,1 @@
+<ul class="posts">{{ range . }}<li><a href="{{ .RelPermalink }}"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time><h3>{{ .Title }}</h3><p>{{ .Params.summary }}</p></a></li>{{ end }}</ul>

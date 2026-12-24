@@ -1,8 +1,16 @@
 baseURL = "https://ideaarmor.com/"
 languageCode = "en"
 title = "Idea Armor"
-disableKinds = ["taxonomy", "term", "RSS"]
+disableKinds = ["taxonomy", "term"]
 enableRobotsTXT = true
+paginate = 12
+# Publish posts dated today even when it is still yesterday in UTC, where the site is built.
+buildFuture = true
+
+# Only the blog has a feed: see content/blog/_index.md.
+[outputs]
+home = ["HTML"]
+section = ["HTML"]
 
 [params]
 description = "Patent searches, portfolio reviews and IP commercialization that combine AI tools with expert analysis."
