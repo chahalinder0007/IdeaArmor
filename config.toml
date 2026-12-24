@@ -1,94 +1,12 @@
-baseURL = "/"
-languageCode = "en-us"
-DefaultContentLanguage = "en"
-title = "IdeaArmor"
-theme = "docdock"
-assetDir = "static"
-# themesdir = "../.."
-pygmentsCodeFences = true
-pygmentsStyle = "monokailight"
-
-defaultContentLanguage = "en"
-defaultContentLanguageInSubdir = false
-enableMissingTranslationPlaceholders = false
-
-canonifyURLs = true
-relativeURLs = true
-
-enableGitInfo = true
-
-# [Languages]
-# [Languages.en]
-# title = "Documentation for Hugo docDock"
-# weight = 1
-# languageName = "English"
-# 
-# [Languages.fr]
-# title = "Documentation du thème docDock"
-# weight = 2
-# languageName = "Français"
+baseURL = "https://ideaarmor.com/"
+languageCode = "en"
+title = "Idea Armor"
+disableKinds = ["taxonomy", "term", "RSS"]
+enableRobotsTXT = true
 
 [params]
-editURL = "https://github.com/RedisLabs/redislabs-docs/edit/branch/content/"
-showVisitedLinks = true # default is false
-themeStyle = "original" # "original" or "flex" # default "flex"
-themeVariant = "green" # choose theme variant "green", "gold" , "gray", "blue" (default)
-ordersectionsby = "weight" # ordersectionsby = "title"
-disableHomeIcon = true # default is false
-disableSearch = false # default is false
-disableNavChevron = false # set true to hide next/prev chevron, default is false
-highlightClientSide = false # set true to use highlight.pack.js instead of the default hugo chroma highlighter
-menushortcutsnewtab = false # set true to open shortcuts links to a new tab/window
-googleAnalytics = "UA-92003007-1"
-googleTagManager = "GTM-KNWQXKB"
-
-bannerText = "Welcome to Idea Armor"
-bannerLink = "https://ideaarmor.com"
-
-mac_dl_link = "https://downloads.redisinsight.redislabs.com/latest/redisinsight-mac.dmg"
-linux_dl_link = "https://downloads.redisinsight.redislabs.com/latest/redisinsight-linux64"
-windows_dl_link = "https://downloads.redisinsight.redislabs.com/latest/redisinsight-win.msi"
-docker_command = "docker run -v redisinsight:/db -p 8001:8001 redislabs/redisinsight:latest"
-docker_db_volume_permission = "chown -R 1001 redisinsight"
-
-rdi_rlec_min_version = "6.2.18"
-rdi_redis_gears_version = "1.2.6"
-rdi_debezium_server_version = "2.3.0.Final"
-rdi_db_types = "cassandra|mysql|oracle|postgresql|sqlserver"
-rdi_cli_latest = "latest"
-
-siteURL = "http://127.0.0.1:8001"
-
-[blackfriday]
-hrefTargetBlank = false
-smartypants = false
-
-[outputs]
-home = [ "HTML", "RSS", "JSON"]
-
-[[menu.shortcuts]]
-name = "<label>Docs</label>"
-url = "https://redislabs.com/resources/documentation/"
-weight = 20
-
-[[menu.shortcuts]]
-name = "<label>Redis</label>"
-url = "https://redislabs.com/why-redis/"
-weight = 10
-
-[[menu.shortcuts]]
-name = "<label>University</label>"
-url = "https://university.redislabs.com"
-weight = 40
-
-[[menu.shortcuts]]
-name = "<label>Blog</label>"
-url = "https://redislabs.com/blog/"
-weight = 500
-
-[taxonomies]
-
-[markup.goldmark.renderer]
-  unsafe = true
-
-disableAliases = true
+description = "Patent searches, portfolio reviews and IP commercialization that combine AI tools with expert analysis."
+# Shown in the footer, on the contact page and in form errors. Leave empty to hide it.
+email = "info@ideaarmor.com"
+# Receives name, email and contactNumber from the contact form.
+formEndpoint = "https://us-central1-ancient-cortex-431722-d4.cloudfunctions.net/write_to_sheet"
