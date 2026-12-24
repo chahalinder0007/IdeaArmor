@@ -1,0 +1,2 @@
+{{ define "main" }}<div class="wrap band"><h1>{{ .Title }}</h1><p class="lead">{{ .Params.summary }}</p>{{ partial "services.html" . }}</div>
+{{ partial "cta.html" (dict "h" "Not sure which one you need?" "p" "Leave your details and we will contact you to work it out together." "b" "Contact us") }}{{ end }}

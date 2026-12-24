@@ -1,30 +1,29 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    {{ partial "flex/head" . }}
-  </head>
-  <body data-url="{{ .RelPermalink }}">
-    {{ partial "flex/body-beforecontent" . }} {{if .IsHome}} {{ partial
-    "home/hero" . }} {{ partial "home/options" . }} {{end}} {{if not .IsHome}}
-    <div class="main-content">
-      <div class="main-content-left">
-        <!-- In-page banner -->
-        {{ if .Params.bannerText }}
-        <!-- Banner params are in the current page's front matter -->
-        {{ partial "banner-article.html" . }} {{ else }}
-        <!-- Iterate through the page's ancestors to determine if a 
-                section-wide banner is enabled by a parent page's front matter -->
-        {{ $ancestorDirs := slice }} {{ with .File }} {{ $ancestorDirs = split
-        .File.Dir "/" }} {{ end }} {{ $currPage := .Page }} {{ range $i, $page
-        := $ancestorDirs }} {{ if and $currPage.Params.bannerText
-        $currPage.Params.bannerChildren }} {{ partial "banner-article.html"
-        $currPage }} {{ end }} {{ $currPage = $currPage.Parent }} {{ end }} {{
-        end }} {{ block "main" . }} {{ end }}
-      </div>
-      <div class="main-content-right">{{ partial "mini-toc" . }}</div>
-    </div>
-    <div class="main-content-bottom">{{ partial "post-bottom" . }}</div>
-    {{end}} {{ partial "flex/body-aftercontent" . }} {{ block "footer" . }} {{
-    end }} {{ partial "custom-footer" . }}
-  </body>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+{{- $t := cond .IsHome "Idea Armor: patent searches and portfolio reviews" (printf "%s | Idea Armor" .Title) }}
+<title>{{ $t }}</title>
+{{- $d := .Params.summary | default site.Params.description }}
+<meta name="description" content="{{ $d }}">
+{{ if ne .Kind "404" }}<link rel="canonical" href="{{ .Permalink }}">{{ else }}<meta name="robots" content="noindex">{{ end }}
+<meta property="og:title" content="{{ $t }}">
+<meta property="og:description" content="{{ $d }}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ .Permalink }}">
+<link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="{{ "site.css" | relURL }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap"><a class="logo" href="{{ "/" | relURL }}"><img src="{{ "logo.svg" | relURL }}" alt="Idea Armor home" width="190" height="54"></a>
+<nav aria-label="Main">{{ $p := . }}{{ range slice (slice "Services" "services/") (slice "Platform" "platform/") (slice "Valuation" "valuation/") (slice "Contact" "contact/") }}<a href="{{ index . 1 | relURL }}"{{ if hasPrefix $p.RelPermalink (index . 1 | relURL) }} aria-current="page"{{ end }}>{{ index . 0 }}</a>{{ end }}</nav></header>
+<main id="main">{{ block "main" . }}{{ end }}</main>
+<footer><div class="wrap foot"><div><b>Idea Armor</b><p>Secure. Scale. Succeed.</p>{{ with site.Params.email }}<p><a href="mailto:{{ . }}">{{ . }}</a></p>{{ end }}</div>
+<ul>{{ range (site.GetPage "/services").Pages.ByWeight }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}</ul></div>
+<p class="wrap legal">© {{ now.Year }} Idea Armor. Information on this site is general and is not legal advice.</p></footer>
+</body>
 </html>
