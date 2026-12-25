@@ -1,0 +1,6 @@
+{{ define "main" }}<article class="wrap band post"><p class="crumb"><a href="{{ "blog/" | relURL }}">Blog</a></p><h1>{{ .Title }}</h1><p class="lead">{{ .Params.summary }}</p>
+<p class="by"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>, {{ .ReadingTime }} min read</p>
+<div class="prose">{{ .Content }}</div>
+<p class="btns"><a class="btn line" href="https://www.linkedin.com/sharing/share-offsite/?{{ querify "url" .Permalink | safeURL }}" target="_blank" rel="noopener">Share on LinkedIn</a></p></article>
+{{ with first 2 (where (site.GetPage "/blog").RegularPages.ByDate.Reverse "RelPermalink" "ne" .RelPermalink) }}<section class="wrap more"><h2>Read next</h2>{{ partial "posts.html" . }}</section>{{ end }}
+{{ partial "cta.html" (dict "h" (.Params.ask | default "Not sure which patents still matter?") "p" "Leave your details and we will contact you to talk about your portfolio." "b" "Request a portfolio review") }}{{ end }}
