@@ -24,7 +24,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap"><a class="logo" href="{{ "/" | relURL }}"><img src="{{ "logo.svg" | relURL }}" alt="Idea Armor home" width="190" height="54"></a>
-<nav aria-label="Main">{{ $p := . }}{{ range slice (slice "Services" "services/") (slice "Platform" "platform/") (slice "Valuation" "valuation/") (slice "Blog" "blog/") (slice "Contact" "contact/") }}<a href="{{ index . 1 | relURL }}"{{ if hasPrefix $p.RelPermalink (index . 1 | relURL) }} aria-current="page"{{ end }}>{{ index . 0 }}</a>{{ end }}</nav></header>
+<nav aria-label="Main">{{ $p := . }}{{ range slice (slice "Services" "services/") (slice "Platform" "platform/") (slice "Valuation" "valuation/") (slice "Blog" "blog/") (slice "Contact" "contact/") }}<a href="{{ index . 1 | relURL }}"{{ if hasPrefix $p.RelPermalink (index . 1 | relURL) }} aria-current="page"{{ end }}>{{ index . 0 }}</a>{{ end }}{{ with site.Params.platformUrl }}<a class="signin" href="{{ . }}/login">Sign in</a>{{ end }}</nav></header>
 <main id="main">{{ block "main" . }}{{ end }}</main>
 <footer><div class="wrap foot"><div><b>Idea Armor</b><p>Secure. Scale. Succeed.</p>{{ with site.Params.email }}<p><a href="mailto:{{ . }}">{{ . }}</a></p>{{ end }}</div>
 <ul>{{ range (site.GetPage "/services").Pages.ByWeight }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}</ul></div>

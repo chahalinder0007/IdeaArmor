@@ -16,5 +16,7 @@ section = ["HTML"]
 description = "Patent searches, portfolio reviews and IP commercialization that combine AI tools with expert analysis."
 # Shown in the footer, on the contact page and in form errors. Leave empty to hide it.
 email = "info@ideaarmor.com"
+# Address of the patent platform. Shows the Sign in links. Leave empty to hide them.
+platformUrl = ""
 # Receives name, email and contactNumber from the contact form.
 formEndpoint = "https://us-central1-ancient-cortex-431722-d4.cloudfunctions.net/write_to_sheet"
