@@ -7,7 +7,7 @@ summary: "Search a patent to see its core technology, the top players and a star
 ## How the estimate works
 For each year, the tool multiplies market sales by the share of the market using the patent and by the royalty rate. It then reduces that amount by the discount rate, because money received later is worth less and may never arrive.
 
-A patent search fills in starting numbers. The technology comes from the patent's own classification, and the royalty from published averages. The market size is an example scaled to the countries where the patent was filed, so replace it with figures for your market.
+A patent search fills in starting numbers. The technology comes from the patent's own classification, and the royalty from published averages. The market size comes from a published report where one fits, scaled to the countries where the patent was filed. One patent covers only a small part of such a market, so check the share first.
 
 When you enter your own numbers, they stay in your browser. When you search, we send only the patent number.
 

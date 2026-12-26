@@ -7,9 +7,12 @@ let shownTotal = 0;
 // Royalty income per year, discounted from the end of each year. Sales are in millions. Income stops when the patent expires.
 function project(v) {
   const life = patent?.life ?? Infinity;
+  // After a search, fast market growth slows from year 6. Your own numbers are used exactly as typed.
+  const later = patent ? Math.min(v.growth, patent.later_growth) : v.growth;
+  const grown = (i) => (1 + v.growth / 100) ** Math.min(i, 5) * (1 + later / 100) ** Math.max(0, i - 5);
   return Array.from({ length: Math.min(v.years, Math.ceil(life)) }, (_, i) => ({
     year: v.year + i,
-    value: Math.min(1, life - i) * v.sales * (1 + v.growth / 100) ** i * v.share / 100 * v.royalty / 100 / (1 + v.discount / 100) ** (i + 1),
+    value: Math.min(1, life - i) * v.sales * grown(i) * v.share / 100 * v.royalty / 100 / (1 + v.discount / 100) ** (i + 1),
   }));
 }
 function money(millions) {
@@ -100,11 +103,22 @@ function showPatent(d) {
     note.textContent = 'This patent is no longer in force, or 20 years from filing have passed, so it has no future royalties to value.';
   } else {
     for (const key of ['sales', 'growth', 'share', 'royalty', 'discount']) field(key).value = d.defaults[key];
-    field('year').value = new Date().getFullYear() + 1;
+    field('year').value = d.start;
     field('years').value = d.life > 10 ? '20' : '10';
     const covered = d.regions.length ? `the ${d.reach}% of the world economy where it was filed` : 'the whole world, because it is not filed in any country yet';
-    const link = el('a', { href: d.royalty.url, textContent: d.royalty.source, rel: 'noopener' });
-    note.replaceChildren(`These are starting numbers, not a finding about this patent. Sales take our US$${d.world_sales} million example and scale it to ${covered}. The royalty starts from a published ${d.royalty.rate}% for ${d.royalty.field} (`, link, `) and moves with the quality score. Growth, market share and discount rate are the same example for every patent. Change any of them.${d.life === null ? '' : ' Income stops when the patent is expected to expire.'}`);
+    const link = (x) => (x.url ? el('a', { href: x.url, textContent: x.source, rel: 'noopener' }) : x.source);
+    const m = d.market;
+    note.replaceChildren(
+      el('p', { textContent: 'These are starting numbers, not a finding about this patent. Change any of them.' }),
+      el('ul', {},
+        m ? el('li', {}, el('b', { textContent: 'Market: ' }), `${m.name}, US$${number(m.size)} billion worldwide in ${m.year}, growing ${m.growth}% a year (`, link(m), `). We bring it to ${d.start} and scale it to ${covered}.`)
+          : el('li', {}, el('b', { textContent: 'Market: ' }), `no published market in our list fits this technology, so this is an example of US$${d.world_sales} million, scaled to ${covered}.`),
+        el('li', {}, el('b', { textContent: 'Share: ' }), `${d.defaults.share}% is our assumption. ${m ? `A published market is much wider than one patent, so we take 0.01% of it, or US$${d.most_sales} million of sales a year worldwide if that is less. ` : ''}The share changes the value more than anything else, so check it first.`),
+        el('li', {}, el('b', { textContent: 'Royalty: ' }), `starts from an average of ${d.royalty.rate}% for ${d.royalty.field} (`, link(d.royalty), ') and moves with the quality score.'),
+        el('li', {}, el('b', { textContent: 'Risk and time: ' }), `${d.defaults.discount}% a year, for low to moderate risk. Growth slows to ${d.later_growth}% at most from year 6.${d.life === null ? '' : ' Income stops when the patent is expected to expire.'}`),
+      ),
+      el('p', { textContent: `For comparison, sellers asked about US$${number(d.asking)} on average for a US patent in 2024.` }),
+    );
   }
   field('bars-note').textContent = "Bars show each year's royalty income in today's money.";
   draw();
