@@ -57,6 +57,33 @@ const graph = (title, about, rows) => (rows?.length ? el('section', {}, el('h3',
 
 const number = (n) => new Intl.NumberFormat('en-US').format(n);
 
+function showGraphs(d) {
+  const f = d.field;
+  field('graphs').replaceChildren(...[
+    d.dead ? null : graph('Estimated value by region', 'The estimated value, split by the size of each economy where the patent was filed.', d.regions),
+    f && graph('Top players in this technology', 'Owners of a sample of recent inventions in the same technology.', f.players),
+    f && graph('Where this technology is filed', 'Patent office of each sampled invention.', f.offices),
+    graph('Who cites this patent', 'They may be customers, competitors or buyers.', d.citing_players),
+    graph('Where the citations come from', 'Patent office of each citing patent.', d.citing_offices),
+    graph('Citations by year', 'When the citing patents were published.', d.citing_years),
+  ].filter(Boolean));
+  field('graphs').hidden = field('graphs-note').hidden = false;
+}
+const contact = () => el('a', { href: field('graphs').dataset.contact, textContent: 'Contact us' });
+
+// Made-up data, shown until patent lookup is turned on in config.toml.
+function showExample() {
+  const rows = (text) => text.split(', ').map((r) => { const at = r.lastIndexOf(' '); return { name: r.slice(0, at), width: Number(r.slice(at + 1)) }; });
+  showGraphs({
+    regions: rows('United States 100, China 65, Germany 15, Japan 15, United Kingdom 15, France 10'),
+    field: { players: rows('Company A 100, Company B 80, Company C 65, Company D 45, Company E 40, Company F 25'), offices: rows('United States 100, China 85, Europe (EPO) 50, Japan 40, International (WO) 35, South Korea 25') },
+    citing_players: rows('Company B 100, Company G 70, Company A 55, Company H 40, Company I 25, Company J 15'),
+    citing_offices: rows('United States 100, China 60, Europe (EPO) 45, International (WO) 30, Japan 20, South Korea 15'),
+    citing_years: rows('2019 15, 2020 25, 2021 40, 2022 55, 2023 70, 2024 100, 2025 85, 2026 60'),
+  });
+  field('graphs-note').replaceChildren('The numbers are hidden here. ', contact(), ' for a full study of your patent.');
+}
+
 function showPatent(d) {
   patent = d;
   const t = d.technology, facts = [['Quality score', d.score === null ? '–' : `${d.score} / 10`, `From ${d.coverage}% of the facts`], ['Years left', d.dead || d.life === null ? '–' : d.life.toFixed(1), 'Estimated, 20 years from filing'], ['Cited by', number(d.citations), 'later patents']];
@@ -71,18 +98,9 @@ function showPatent(d) {
   );
   field('found').hidden = false;
 
-  const f = d.field, note = field('calc-note');
-  field('graphs').replaceChildren(...[
-    d.dead ? null : graph('Estimated value by region', 'The value above, split by the size of each economy where the patent was filed.', d.regions),
-    f && graph('Top players in this technology', 'Owners of a sample of recent inventions in the same technology.', f.players),
-    f && graph('Where this technology is filed', 'Patent office of each sampled invention.', f.offices),
-    graph('Who cites this patent', 'They may be customers, competitors or buyers.', d.citing_players),
-    graph('Where the citations come from', 'Patent office of each citing patent.', d.citing_offices),
-    graph('Citations by year', 'When the citing patents were published.', d.citing_years),
-  ].filter(Boolean));
-  field('graphs').hidden = false;
-  field('graphs-note').hidden = false;
-  field('graphs-note').replaceChildren('The numbers are hidden here. ', el('a', { href: field('graphs').dataset.contact, textContent: 'Contact us' }), ` for the full figures. The graphs use the European Patent Office's data. The technology sample is up to 100 publications, not a full study.${d.european ? ' A European patent is counted for Germany, France and the United Kingdom only.' : ''}`);
+  const note = field('calc-note');
+  showGraphs(d);
+  field('graphs-note').replaceChildren('The numbers are hidden here. ', contact(), ` for the full figures. The graphs use the European Patent Office's data. The technology sample is up to 100 publications, not a full study.${d.european ? ' A European patent is counted for Germany, France and the United Kingdom only.' : ''}`);
 
   field('calc').hidden = false;
   field('calc-title').hidden = note.hidden = false;
@@ -153,4 +171,5 @@ if (tabs.length) {
     button.disabled = false;
   });
 }
+if ('example' in field('graphs').dataset) showExample();
 draw();

@@ -18,5 +18,8 @@ description = "Patent searches, portfolio reviews and IP commercialization that 
 email = "info@ideaarmor.com"
 # Address of the patent platform. Shows the Sign in links. Leave empty to hide them.
 platformUrl = "https://patent-platform-886716739539.us-east4.run.app"
+# Patent lookup on the valuation page. While false, the page says "coming soon" and shows example graphs.
+# When turning it on, also update the wording in content/valuation.md.
+patentLookup = false
 # Receives name, email and contactNumber from the contact form.
 formEndpoint = "https://us-central1-ancient-cortex-431722-d4.cloudfunctions.net/write_to_sheet"
