@@ -2,7 +2,6 @@ const field = (id) => document.getElementById(id);
 const limits = { year: [1900, 2200], sales: [0, 1e9], growth: [-99, 1000], share: [0, 100], royalty: [0, 100], discount: [0, 1000] };
 
 let patent = null; // what the search found
-let shownTotal = 0;
 
 // Royalty income per year, discounted from the end of each year. Sales are in millions. Income stops when the patent expires.
 function project(v) {
@@ -29,11 +28,9 @@ function draw() {
     v[id] = n;
   }
   field('err').textContent = problem;
-  if (problem) { field('total').textContent = '–'; field('bars').replaceChildren(); shownTotal = 0; regions(); return; }
+  if (problem) { field('total').textContent = '–'; field('bars').replaceChildren(); return; }
   const rows = project(v), top = Math.max(...rows.map((r) => r.value)) || 1;
-  shownTotal = rows.reduce((sum, r) => sum + r.value, 0);
-  field('total').textContent = money(shownTotal);
-  regions();
+  field('total').textContent = money(rows.reduce((sum, r) => sum + r.value, 0));
   field('bars').innerHTML = rows.map((r) => `<div><span>${r.year}</span><i style="width:${(r.value / top * 100).toFixed(1)}%"></i><span>${money(r.value)}</span></div>`).join('');
 }
 field('val').addEventListener('input', draw);
@@ -47,26 +44,17 @@ function el(tag, props = {}, ...children) {
   node.append(...children.filter((c) => c !== null && c !== ''));
   return node;
 }
-function bars(rows, label) {
-  const top = Math.max(...rows.map((r) => r.count)) || 1;
+// The numbers are hidden: the platform sends only bar lengths, and the blurred text is a stand-in.
+function bars(rows) {
   return el('ul', { className: 'hbars' }, ...rows.map((r) => {
-    const fill = el('i', { className: 'one' });
-    fill.style.width = `${(r.count / top * 100).toFixed(1)}%`;
-    return el('li', {}, el('div', {}, el('span', { textContent: r.name }), el('i', {}, fill), el('b', { textContent: label ? label(r) : r.count })));
+    const fill = el('i', { className: 'one' }), blur = el('b', { className: 'blur', textContent: '000' });
+    fill.style.width = `${r.width}%`;
+    blur.setAttribute('aria-hidden', 'true');
+    return el('li', {}, el('div', {}, el('span', { textContent: r.name }), el('i', {}, fill), blur));
   }));
 }
-const graph = (title, about, rows, label) => (rows?.length ? el('section', {}, el('h3', { textContent: title }), el('p', { textContent: about }), bars(rows, label)) : null);
+const graph = (title, about, rows) => (rows?.length ? el('section', {}, el('h3', { textContent: title }), el('p', { textContent: about }), bars(rows)) : null);
 
-// Splits the value by the size of each covered economy, and follows the numbers as they change.
-function regions() {
-  const box = field('regions');
-  if (!box) return;
-  const all = patent.regions.reduce((sum, r) => sum + r.share, 0);
-  const main = patent.regions.slice(0, 7), rest = patent.regions.slice(7);
-  const rows = main.map((r) => ({ name: r.name, count: shownTotal * r.share / all }));
-  if (rest.length) rows.push({ name: `${rest.length} more`, count: shownTotal * rest.reduce((sum, r) => sum + r.share, 0) / all });
-  box.replaceChildren(bars(rows, (r) => money(r.count)));
-}
 const number = (n) => new Intl.NumberFormat('en-US').format(n);
 
 function showPatent(d) {
@@ -85,8 +73,8 @@ function showPatent(d) {
 
   const f = d.field, note = field('calc-note');
   field('graphs').replaceChildren(...[
-    d.regions.length && !d.dead ? el('section', {}, el('h3', { textContent: 'Estimated value by region' }), el('p', { textContent: 'The value above, split by the size of each economy where the patent was filed.' }), el('div', { id: 'regions' })) : null,
-    f && graph('Top players in this technology', `Owners of ${f.sample} inventions sampled from ${number(f.total)} publications under ${f.code}.`, f.players),
+    d.dead ? null : graph('Estimated value by region', 'The value above, split by the size of each economy where the patent was filed.', d.regions),
+    f && graph('Top players in this technology', 'Owners of a sample of recent inventions in the same technology.', f.players),
     f && graph('Where this technology is filed', 'Patent office of each sampled invention.', f.offices),
     graph('Who cites this patent', 'They may be customers, competitors or buyers.', d.citing_players),
     graph('Where the citations come from', 'Patent office of each citing patent.', d.citing_offices),
@@ -94,7 +82,7 @@ function showPatent(d) {
   ].filter(Boolean));
   field('graphs').hidden = false;
   field('graphs-note').hidden = false;
-  field('graphs-note').textContent = `Counts come from the European Patent Office's data. The sample is the first 100 publications it lists, not a full study.${d.european ? ' A European patent is counted for Germany, France and the United Kingdom only.' : ''}`;
+  field('graphs-note').replaceChildren('The numbers are hidden here. ', el('a', { href: field('graphs').dataset.contact, textContent: 'Contact us' }), ` for the full figures. The graphs use the European Patent Office's data. The technology sample is up to 100 publications, not a full study.${d.european ? ' A European patent is counted for Germany, France and the United Kingdom only.' : ''}`);
 
   field('calc').hidden = false;
   field('calc-title').hidden = note.hidden = false;
@@ -111,7 +99,7 @@ function showPatent(d) {
     note.replaceChildren(
       el('p', { textContent: 'These are starting numbers, not a finding about this patent. Change any of them.' }),
       el('ul', {},
-        m ? el('li', {}, el('b', { textContent: 'Market: ' }), `${m.name}, US$${number(m.size)} billion worldwide in ${m.year}, growing ${m.growth}% a year (`, link(m), `). We bring it to ${d.start} and scale it to ${covered}.`)
+        m ? el('li', {}, el('b', { textContent: 'Market: ' }), `${m.name}, about US$${number(m.size)} billion worldwide in ${m.year}, growing ${m.growth}% a year. This is the average of ${m.publishers.length} publishers${m.left_out ? `, leaving out ${m.left_out} whose figures were far from the rest` : ''}: ${m.publishers.join(', ')}. We bring it to ${d.start} and scale it to ${covered}.`)
           : el('li', {}, el('b', { textContent: 'Market: ' }), `no published market in our list fits this technology, so this is an example of US$${d.world_sales} million, scaled to ${covered}.`),
         el('li', {}, el('b', { textContent: 'Share: ' }), `${d.defaults.share}% is our assumption. ${m ? `A published market is much wider than one patent, so we take 0.01% of it, or US$${d.most_sales} million of sales a year worldwide if that is less. ` : ''}The share changes the value more than anything else, so check it first.`),
         el('li', {}, el('b', { textContent: 'Royalty: ' }), `starts from an average of ${d.royalty.rate}% for ${d.royalty.field} (`, link(d.royalty), ') and moves with the quality score.'),
