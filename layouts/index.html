@@ -4,7 +4,7 @@
 <p class="btns"><a class="btn" href="{{ "contact/" | relURL }}">Request a portfolio review</a><a class="btn line" href="{{ "valuation/" | relURL }}">Try the free valuation tool</a></p></div>
 {{ partial "ring.html" . }}</div></section>
 <section class="wrap band"><h2>Help at every stage of a patent's life</h2>{{ partial "services.html" . }}</section>
-<section class="tint"><div class="wrap band split"><div><h2>Coming soon: one board for your whole portfolio</h2><p>Drop in your patent list and see each one sorted into keep, license or sell, review, or let lapse, with the fees coming up.</p><a class="btn" href="{{ "platform/" | relURL }}">See the patent platform</a></div>{{ partial "board.html" . }}</div></section>
+<section class="tint"><div class="wrap band split"><div><h2>One board for your whole portfolio</h2><p>Drop in your patent list and see each one scored out of 10 and sorted into keep, license or sell, review, or let lapse. Your first report is free, for up to 5 patents.</p><a class="btn" href="{{ "platform/" | relURL }}">See the patent platform</a></div>{{ partial "board.html" . }}</div></section>
 {{ with (site.GetPage "/blog").RegularPages.ByDate.Reverse }}<section class="wrap band"><h2>From the blog</h2>{{ partial "posts.html" (first 3 .) }}<p class="btns"><a class="btn line" href="{{ "blog/" | relURL }}">Read all posts</a></p></section>{{ end }}
 {{ partial "cta.html" (dict "h" "Not sure which patents still matter?" "p" "Leave your details and we will contact you to talk about your portfolio." "b" "Request a portfolio review") }}
 {{ end }}
