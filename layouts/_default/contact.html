@@ -4,4 +4,4 @@
 <label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" required>
 <label for="phone">Phone number</label><input id="phone" name="phone" type="tel" autocomplete="tel" pattern="[0-9+\(\) .\-]{6,25}" title="Use digits, spaces, and + ( ) - only" required>
 <button class="btn">Ask us to contact you</button><p id="status" role="status"></p><noscript><p>This form needs JavaScript.</p></noscript></form></div>
-<script src="{{ "contact.js" | relURL }}" defer></script>{{ end }}
+<script src="{{ partial "file.html" "contact.js" }}" defer></script>{{ end }}

@@ -1,4 +1,4 @@
-{{ define "head" }}<link rel="stylesheet" href="{{ "charts.css" | relURL }}">{{ end }}
+{{ define "head" }}<link rel="stylesheet" href="{{ partial "file.html" "charts.css" }}">{{ end }}
 {{ define "main" }}<div class="wrap band"><h1>{{ .Title }}</h1><p class="lead">{{ .Params.summary }}</p>
 {{ if not site.Params.patentLookup }}<div class="soon"><p><b>Patent lookup</b> <span>Coming soon</span></p><p>Soon you can enter a patent number to see its core technology, the top players and a starting value. Until then, enter your own numbers below.</p></div>
 {{ else }}{{ with site.Params.platformUrl }}<div class="tabs" role="tablist" aria-label="How to start"><button id="tab-find" role="tab" aria-controls="find" aria-selected="true">Search a patent</button><button id="tab-own" role="tab" aria-controls="calc" aria-selected="false" tabindex="-1">Enter your own numbers</button></div>
@@ -11,4 +11,4 @@
 {{ if not site.Params.patentLookup }}<h2 id="example">Example graphs for a patent</h2><p>Patent lookup will draw these for each patent. This example uses made-up companies and data.</p>{{ end }}<div id="graphs" class="charts"{{ if not site.Params.patentLookup }} data-example{{ end }} data-contact="{{ "contact/" | relURL }}" hidden></div><p id="graphs-note" class="note" hidden></p></div>
 <div class="prose">{{ .Content }}</div></div>
 {{ partial "cta.html" (dict "h" "Need numbers you can defend?" "p" "Our market research can help you replace rough guesses with evidence." "b" "Contact us") }}
-<script src="{{ "valuation.js" | relURL }}" defer></script>{{ end }}
+<script src="{{ partial "file.html" "valuation.js" }}" defer></script>{{ end }}
